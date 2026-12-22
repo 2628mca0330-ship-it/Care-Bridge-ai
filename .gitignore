@@ -40,3 +40,6 @@ __pycache__/
 *.sln
 *.sw?
 ~$*
+
+# Local deploy secrets (never commit)
+deploy-secrets.local.txt
