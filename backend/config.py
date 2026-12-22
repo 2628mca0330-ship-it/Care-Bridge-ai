@@ -1,7 +1,17 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+import logging
+
+logging.basicConfig(level=logging.INFO)
 
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        env_ignore_empty=True,
+    )
+
     APP_NAME: str = "CareBridge AI API"
     DATABASE_URL: str = "sqlite:///./carebridge.db"
     SECRET_KEY: str = "dev-only-change-this-secret-key"
@@ -36,9 +46,12 @@ class Settings(BaseSettings):
     SENT_API_KEY: str = ""
     SENT_PROJECT_ID: str = ""
 
-    class Config:
-        env_file = ".env"
-        extra = "ignore"
-
 
 settings = Settings()
+
+logging.getLogger("carebridge").info(
+    "SMTP configured: host=%s from=%s user=%s",
+    bool(settings.SMTP_HOST),
+    bool(settings.SMTP_FROM),
+    bool(settings.SMTP_USER),
+)

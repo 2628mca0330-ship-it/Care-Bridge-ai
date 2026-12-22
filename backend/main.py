@@ -430,7 +430,13 @@ def _parse_slot_time(slot: str) -> dt_time | None:
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "ok", "service": "CareBridge AI FastAPI"}
+    return {
+        "status": "ok",
+        "service": "CareBridge AI FastAPI",
+        "smtp_host_set": bool(settings.SMTP_HOST),
+        "smtp_from_set": bool(settings.SMTP_FROM),
+        "smtp_user_set": bool(settings.SMTP_USER),
+    }
 
 
 # --- AUTH ---
