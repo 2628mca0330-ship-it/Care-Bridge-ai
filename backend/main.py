@@ -433,9 +433,8 @@ def health_check():
     return {
         "status": "ok",
         "service": "CareBridge AI FastAPI",
-        "smtp_host_set": bool(settings.SMTP_HOST),
+        "brevo_api_key_set": bool(settings.BREVO_API_KEY),
         "smtp_from_set": bool(settings.SMTP_FROM),
-        "smtp_user_set": bool(settings.SMTP_USER),
     }
 
 @app.get("/api/debug/smtp")
@@ -446,6 +445,9 @@ def debug_smtp():
         "CareBridge SMTP test",
         "This is a test email from CareBridge AI.",
     )
+    # Add config info
+    result["brevo_api_configured"] = bool(settings.BREVO_API_KEY)
+    result["smtp_configured"] = bool(settings.SMTP_HOST and settings.SMTP_FROM)
     return result
 
 

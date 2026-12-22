@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     GROQ_MODEL: str = "llama-3.3-70b-versatile"
 
     # Email delivery (for verification, password reset and caregiver alerts).
+    # Brevo HTTP API (preferred on cloud platforms that block SMTP ports).
+    BREVO_API_KEY: str = ""
+    # SMTP (used for local dev when BREVO_API_KEY is not set).
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
