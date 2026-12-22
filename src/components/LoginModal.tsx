@@ -52,8 +52,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [mode, setMode] = useState<Mode>('login');
   const [role, setRole] = useState<'patient' | 'caregiver'>(initialRole);
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState(DEMO[initialRole].email);
-  const [password, setPassword] = useState(DEMO[initialRole].password);
+  const isLocalDemo =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  const [email, setEmail] = useState(isLocalDemo ? DEMO[initialRole].email : '');
+  const [password, setPassword] = useState(isLocalDemo ? DEMO[initialRole].password : '');
   const [inviteCode, setInviteCode] = useState('');
   const [resetTokenValue, setResetTokenValue] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -72,8 +76,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     if (!isOpen) return;
     setMode(resetToken ? 'reset' : 'login');
     setRole(initialRole);
-    setEmail(resetToken ? '' : DEMO[initialRole].email);
-    setPassword(resetToken ? '' : DEMO[initialRole].password);
+    setEmail(resetToken ? '' : (isLocalDemo ? DEMO[initialRole].email : ''));
+    setPassword(resetToken ? '' : (isLocalDemo ? DEMO[initialRole].password : ''));
     setFullName('');
     setInviteCode('');
     setResetTokenValue(resetToken || '');
@@ -91,7 +95,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setRole(newRole);
     setError(null);
     setNeedsVerification(false);
-    if (mode === 'login') {
+    if (mode === 'login' && isLocalDemo) {
       setEmail(DEMO[newRole].email);
       setPassword(DEMO[newRole].password);
     }
@@ -108,10 +112,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       setFullName('');
       setInviteCode('');
     } else if (nextMode === 'forgot') {
-      setEmail(role === 'patient' ? DEMO.patient.email : '');
+      setEmail(isLocalDemo && role === 'patient' ? DEMO.patient.email : '');
     } else if (nextMode === 'login') {
-      setEmail(DEMO[role].email);
-      setPassword(DEMO[role].password);
+      if (isLocalDemo) {
+        setEmail(DEMO[role].email);
+        setPassword(DEMO[role].password);
+      } else {
+        setEmail('');
+        setPassword('');
+      }
       if (resetToken) onResetTokenClear?.();
     }
   };
@@ -542,7 +551,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
           {mode === 'login' && (
             <p className="text-[11px] text-gray-400">
-              Demo accounts are pre-filled. Start the backend server before you sign in.
+              {isLocalDemo
+                ? 'Demo accounts are pre-filled. Start the backend server before you sign in.'
+                : 'Demo accounts are not available on this server. Create an account to continue.'}
             </p>
           )}
         </div>
