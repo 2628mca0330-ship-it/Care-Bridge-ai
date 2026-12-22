@@ -438,6 +438,16 @@ def health_check():
         "smtp_user_set": bool(settings.SMTP_USER),
     }
 
+@app.get("/api/debug/smtp")
+def debug_smtp():
+    from services.notifications import send_email
+    result = send_email(
+        settings.SMTP_FROM or "test@example.com",
+        "CareBridge SMTP test",
+        "This is a test email from CareBridge AI.",
+    )
+    return result
+
 
 # --- AUTH ---
 @app.post("/api/auth/login", response_model=TokenResponse, dependencies=[Depends(rate_limit("login", 15, 60))])
